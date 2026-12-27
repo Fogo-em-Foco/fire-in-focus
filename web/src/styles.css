@@ -303,6 +303,13 @@ a {
   height: calc(100% - 60px);
 }
 
+/* Em janela larga os créditos não chegam até ele: desce até a base do menu. */
+@media (min-width: 1160px) {
+  .column:has(.motion-notice) {
+    height: calc(100% - 24px);
+  }
+}
+
 .data-notice {
   flex: none;
   padding: 10px 14px;
