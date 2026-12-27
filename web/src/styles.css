@@ -932,6 +932,10 @@ a {
   border-radius: 3px;
 }
 
+.forecast-page {
+  margin-bottom: 10px;
+}
+
 .forecast-spots {
   margin-top: 10px;
 }

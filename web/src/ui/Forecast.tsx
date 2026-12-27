@@ -1,8 +1,9 @@
-import { shiftDay } from '../data/day'
+import { pathForDay, shiftDay } from '../data/day'
 import { DAYS_AHEAD, FORECAST_BANDS, FORECAST_OUT_BY_HOUR } from '../data/forecast'
 import type { ForecastState } from '../data/useForecast'
-import { useMinute } from '../data/useToday'
+import { useMinute, useToday } from '../data/useToday'
 import { useLanguage } from '../i18n/language'
+import { DayLink } from './DayLink'
 import { PanelHeader } from './PanelHeader'
 import { Switch } from './Switch'
 
@@ -23,7 +24,8 @@ export type ForecastProps = {
 
 /** A previsão experimental. Nunca apresentada como detecção, incêndio ou risco. */
 export function Forecast({ day, isToday, on, onToggle, ahead, onAhead, state, onRetry, spotsOn }: ForecastProps) {
-  const { t, format } = useLanguage()
+  const { language, t, format } = useLanguage()
+  const today = useToday()
   const stillToCome = new Date(useMinute()).getUTCHours() < FORECAST_OUT_BY_HOUR
   // "Amanhã" só faz sentido na página de hoje.
   const label = (days: number) => {
@@ -36,6 +38,12 @@ export function Forecast({ day, isToday, on, onToggle, ahead, onAhead, state, on
       <PanelHeader title={t.forecastTitle}>
         <Switch on={on} label={t.forecastTitle} onToggle={onToggle} />
       </PanelHeader>
+      {/* Os três dias contam a partir da página: numa de ontem, o primeiro já é hoje. */}
+      {!isToday && (
+        <p className="small forecast-page">
+          {t.forecastPage(format.shortDay(day))} <DayLink path={pathForDay(language, today, today)}>{t.viewToday}</DayLink>
+        </p>
+      )}
       <div className="forecast-days" role="group" aria-label={t.forecastDays}>
         {DAYS_AHEAD.map((days) => (
           <button key={days} type="button" aria-pressed={days === ahead} onClick={() => onAhead(days)}>
