@@ -159,7 +159,7 @@ a {
   pointer-events: auto;
 }
 
-.globe-message:not(:empty) + .about {
+.about + .globe-message:not(:empty) {
   margin-top: 12px;
 }
 
@@ -174,7 +174,7 @@ a {
     gap: 4px;
   }
 
-  .globe-message:not(:empty) + .about {
+  .about + .globe-message:not(:empty) {
     margin-top: 4px;
   }
 }
@@ -296,6 +296,11 @@ a {
 
 .column > * {
   pointer-events: auto;
+}
+
+/* O aviso de movimento reduzido fica no pé da coluna, ao lado do menu e acima dos créditos do mapa. */
+.column:has(.motion-notice) {
+  height: calc(100% - 60px);
 }
 
 .data-notice {
@@ -1086,11 +1091,8 @@ a {
 /* --- aviso de movimento reduzido: ao lado do painel, sem cobrir os créditos do mapa --- */
 
 .motion-notice {
-  position: absolute;
-  z-index: 3;
-  bottom: 48px;
-  left: calc(var(--covered) + 16px);
-  width: min(340px, calc(100% - 32px));
+  flex: none;
+  margin-top: auto;
   padding: 12px 16px 14px;
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1216,6 +1218,8 @@ a {
   }
 
   .motion-notice {
+    position: absolute;
+    z-index: 3;
     bottom: calc(var(--bar) + 40px);
     left: 12px;
     width: calc(100% - 24px);

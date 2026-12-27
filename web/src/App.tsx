@@ -100,13 +100,10 @@ function App() {
     showDefaultView()
   }, [showDefaultView])
 
-  // Só quando o total está mesmo na tela.
-  const totalShown = day !== null && data.status === 'ready' && (panel === 'day' || (compact && !panel))
-  const totals = !totalShown ? '' : compact ? t.totalsInPanel : t.totalsBeside
   const message = {
     loading: t.globeLoading,
     ready: null,
-    unavailable: `${t.globeUnavailable} ${totals}`.trim(),
+    unavailable: t.globeUnavailable,
     unsupported: null,
   }[globe]
 
@@ -168,15 +165,14 @@ function App() {
             onClose={closePanel}
           />
         )}
+        {/* No computador, na coluna do painel: os dois dividem a altura e nunca se cobrem. */}
+        {motionNotice && !compact && <MotionNotice onClose={closeMotionNotice} />}
       </div>
       <main className="stage">
         <div className="globe" ref={containerRef} role="region" aria-label={t.globeLabel} />
         <div className="globe-text">
-          <p className="globe-message" role="status">
-            {message}
-          </p>
-          {/* Sem globo, a apresentação do site. O robô do Google cai aqui: o Mapbox não deixa robôs
-              pedirem o mapa. O último texto, do WebGL, só serve a quem não tem WebGL. */}
+          {/* Sem globo, a apresentação do site, sem frase de erro: o Mapbox não deixa robôs pedirem o
+              mapa, e o Google tomava a página por uma de erro. O último texto só serve a quem não tem WebGL. */}
           {(globe === 'unsupported' || globe === 'unavailable') && (
             <div className="about">
               {(globe === 'unsupported' ? t.about : t.about.slice(0, -1)).map((text) => (
@@ -184,10 +180,13 @@ function App() {
               ))}
             </div>
           )}
+          <p className="globe-message" role="status">
+            {message}
+          </p>
         </div>
         {selected && <DetectionDetail spot={selected} onClose={closeDetail} onBack={backToDefaultView} />}
       </main>
-      {motionNotice && <MotionNotice onClose={closeMotionNotice} />}
+      {motionNotice && compact && <MotionNotice onClose={closeMotionNotice} />}
     </div>
   )
 }

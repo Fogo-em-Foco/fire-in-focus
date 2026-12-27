@@ -356,7 +356,7 @@ test('a refused map is removed and never created again', async () => {
   await settle()
   expect(maps).toHaveLength(1)
   expect(maps[0].removed).toBe(true)
-  expect(document.querySelector('.globe-message')?.textContent).toContain('O globo não está disponível')
+  expect(document.querySelector('.globe-message')?.textContent).toBe('Se o globo não aparecer, recarregue a página.')
   // O robô do Google cai aqui: a página ainda apresenta o site, sem culpar o navegador.
   expect(text('.about')).toContain('Veja em um globo 3D os focos de calor')
   expect(text('.about')).not.toContain('WebGL')
@@ -978,7 +978,14 @@ test('wind starts off, sits below names and detections, and follows the hour wit
 
   await click('.languages a[lang="en"]')
   expect(windText()).toBe('NOAA forecast for 18:00 UTC.')
+  // Desligado, some aos poucos; religado no meio, segue com a mesma camada.
   await toggle('wind')
+  expect(windLayer()).toBe(layer)
+  await toggle('wind')
+  await act(async () => vi.advanceTimersByTimeAsync(1000))
+  expect(windLayer()).toBe(layer)
+  await toggle('wind')
+  await act(async () => vi.advanceTimersByTimeAsync(1000))
   expect(windLayer()).toBeUndefined()
   expect(maps[0].layers.some(({ id }) => id.startsWith('wind-'))).toBe(false)
   expect(windText()).toBe('')

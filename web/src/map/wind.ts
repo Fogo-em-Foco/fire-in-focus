@@ -14,6 +14,9 @@ const TRAIL = 16
 const TRAIL_STEP_S = 0.2
 const LIFE_S = { min: 4, spread: 1.5 }
 const FADE_S = { in: 0.2, out: 1 }
+/** Ao desligar, linhas e cor somem juntas neste tempo. */
+const LEAVE_MS = 700
+const SPEED_OPACITY = 0.6
 const LIMIT_LATITUDE = 84
 const STREAKS = { min: 300, max: 3500 }
 /** Área de mapa para cada linha e espessura, em pixels. */
@@ -227,6 +230,8 @@ class WindLayer implements CustomLayerInterface {
   private sinceStep = 0
   private turn = 0
   private timer: number | undefined
+  private leaveTimer: number | undefined
+  private shown = 1
 
   constructor(map: MapboxMap, field: WindField) {
     this.map = map
@@ -252,6 +257,20 @@ class WindLayer implements CustomLayerInterface {
 
   stop() {
     window.clearTimeout(this.timer)
+    window.clearTimeout(this.leaveTimer)
+  }
+
+  /** Some aos poucos e só então sai do mapa. */
+  leave(onGone: () => void) {
+    if (this.leaveTimer !== undefined) return
+    this.leaveTimer = window.setTimeout(onGone, LEAVE_MS)
+    this.map.triggerRepaint()
+  }
+
+  /** Religado antes de sumir: volta de onde estava. */
+  stay() {
+    window.clearTimeout(this.leaveTimer)
+    this.leaveTimer = undefined
   }
 
   /** O vento da hora nova: os riscos seguem de onde estão, então nada pisca. */
@@ -426,7 +445,7 @@ class WindLayer implements CustomLayerInterface {
         // De 0, na cauda, a 1, na cabeça; desliza entre duas casas para a cauda sumir sem degraus.
         this.vertices[at++] = Math.max(0, (place - passed) / (TRAIL - 1 - passed))
         this.vertices[at++] = Math.max(0, (place + 1 - passed) / (TRAIL - 1 - passed))
-        this.vertices[at++] = strength * this.force[index]
+        this.vertices[at++] = strength * this.force[index] * this.shown
       }
     }
     return at / FLOATS
@@ -452,6 +471,8 @@ class WindLayer implements CustomLayerInterface {
     const now = performance.now()
     if (this.lastFrame) this.measure(now - this.lastFrame)
     this.advance(this.lastFrame ? Math.min(0.2, (now - this.lastFrame) / 1000) : 0)
+    const faded = this.lastFrame ? (now - this.lastFrame) / LEAVE_MS : 0
+    this.shown = Math.max(0, Math.min(1, this.shown + (this.leaveTimer === undefined ? faded : -faded)))
     this.lastFrame = now
 
     const { program, buffer, array, uniform } = this.resources ?? this.createResources(gl)
@@ -511,10 +532,27 @@ function speedImage(field: WindField): string | null {
 
 const layers = new WeakMap<MapboxMap, WindLayer>()
 
+function fadeSpeed(map: MapboxMap, opacity: number) {
+  if (map.getLayer(SPEED)) map.setPaintProperty(SPEED, 'raster-opacity', opacity)
+}
+
+function removeWind(map: MapboxMap) {
+  map.removeLayer(LAYER)
+  if (map.getLayer(SPEED)) {
+    map.removeLayer(SPEED)
+    map.removeSource(SPEED)
+  }
+  map.removeLayer(CREDIT)
+  map.removeSource(CREDIT)
+  layers.delete(map)
+}
+
 /** Mostra, troca ou (com ``null``) tira o vento. */
 export function showWind(map: MapboxMap, field: WindField | null) {
   const current = layers.get(map)
   if (current && field) {
+    current.stay()
+    fadeSpeed(map, SPEED_OPACITY)
     if (current.field === field) return
     current.update(field)
     const url = speedImage(field)
@@ -522,14 +560,11 @@ export function showWind(map: MapboxMap, field: WindField | null) {
     return
   }
   if (current) {
-    map.removeLayer(LAYER)
-    if (map.getLayer(SPEED)) {
-      map.removeLayer(SPEED)
-      map.removeSource(SPEED)
-    }
-    map.removeLayer(CREDIT)
-    map.removeSource(CREDIT)
-    layers.delete(map)
+    // Quem pede menos movimento não vê a transição.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return removeWind(map)
+    fadeSpeed(map, 0)
+    current.leave(() => removeWind(map))
+    return
   }
   if (!field) return
   const layer = new WindLayer(map, field)
@@ -542,7 +577,7 @@ export function showWind(map: MapboxMap, field: WindField | null) {
     map.addSource(SPEED, { type: 'image', url, coordinates: [[-180, edge], [180, edge], [180, -edge], [-180, -edge]] })
     // Embaixo das fronteiras, e leve: o assunto do globo são as detecções.
     const borders = map.getStyle()?.layers.find(({ id }) => /^(tunnel|road|admin)-/.test(id))?.id ?? LAYER
-    map.addLayer({ id: SPEED, type: 'raster', source: SPEED, paint: { 'raster-opacity': 0.6, 'raster-fade-duration': 0 } }, borders)
+    map.addLayer({ id: SPEED, type: 'raster', source: SPEED, paint: { 'raster-opacity': SPEED_OPACITY, 'raster-opacity-transition': { duration: LEAVE_MS }, 'raster-fade-duration': 0 } }, borders)
   }
   // O Mapbox só credita fontes em uso: esta é vazia e existe pelo crédito.
   map.addSource(CREDIT, {
