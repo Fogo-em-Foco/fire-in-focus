@@ -85,8 +85,6 @@ def stored(monkeypatch: pytest.MonkeyPatch) -> dict:
         yield Store(), MODEL
 
     monkeypatch.setattr(main_module, "open_forecast", opened)
-    monkeypatch.setenv("VERCEL_ENV", "preview")
-    monkeypatch.delenv("FORECAST_LAYER", raising=False)
     return found
 
 
@@ -129,13 +127,3 @@ def test_a_failure_is_not_a_missing_forecast_and_gives_no_details(stored: dict) 
     response = ask(datetime.now(timezone.utc).date())
     assert response.status_code == 503 and "segredo" not in response.text
     assert "Vercel-CDN-Cache-Control" not in response.headers
-
-
-@pytest.mark.parametrize(("place", "status"), [("production", 404), (None, 404), ("preview", 200)])
-def test_until_the_final_test_only_the_preview_shows_it(
-    stored: dict, monkeypatch: pytest.MonkeyPatch, place: str | None, status: int
-) -> None:
-    monkeypatch.delenv("VERCEL_ENV")
-    if place:
-        monkeypatch.setenv("VERCEL_ENV", place)
-    assert ask(datetime.now(timezone.utc).date()).status_code == status

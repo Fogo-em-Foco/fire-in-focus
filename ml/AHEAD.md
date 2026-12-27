@@ -37,7 +37,7 @@ By month, with the weather for the predicted day:
 
 `freeze.py 2`, `3` and `4` trained one model for each day, exactly like the first: trees up to 2026-11-20, calibration on the 30 days after that. They have the same hexagons and do not change before the final test. The first model did not change: training it again with the new code gives the same file contents.
 
-**Final test, written on 2026-12-25 before these models existed:** the same predicted days (2026-12-21 to 2027-02-14, used once) and the same rule as in [INPUTS.md](INPUTS.md#answer), for each day on its own. Only the days that pass go to the public site.
+**Final test, written on 2026-12-25 before these models existed:** the same predicted days (2026-12-21 to 2027-02-14, used once) and the same rule as in [INPUTS.md](INPUTS.md#answer), for each day on its own. Only the days that pass stay on the public site. *(Changed on 2026-12-27: the forecast went public as experimental before the test, by the author's decision. The days, the rule and the models of the test did not change.)*
 
 ## What to be careful about
 
