@@ -357,6 +357,9 @@ test('a refused map is removed and never created again', async () => {
   expect(maps).toHaveLength(1)
   expect(maps[0].removed).toBe(true)
   expect(document.querySelector('.globe-message')?.textContent).toContain('O globo não está disponível')
+  // O robô do Google cai aqui: a página ainda apresenta o site, sem culpar o navegador.
+  expect(text('.about')).toContain('Veja em um globo 3D os focos de calor')
+  expect(text('.about')).not.toContain('WebGL')
 })
 
 test('the labels Mapbox gives to screen readers follow the language', async () => {

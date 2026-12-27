@@ -171,17 +171,20 @@ function App() {
       </div>
       <main className="stage">
         <div className="globe" ref={containerRef} role="region" aria-label={t.globeLabel} />
-        <p className="globe-message" role="status">
-          {message}
-        </p>
-        {/* Sem WebGL, como no robô do Google, a apresentação do site no lugar de uma tela de erro. */}
-        {globe === 'unsupported' && (
-          <div className="about">
-            {t.about.map((text) => (
-              <p key={text}>{text}</p>
-            ))}
-          </div>
-        )}
+        <div className="globe-text">
+          <p className="globe-message" role="status">
+            {message}
+          </p>
+          {/* Sem globo, a apresentação do site. O robô do Google cai aqui: o Mapbox não deixa robôs
+              pedirem o mapa. O último texto, do WebGL, só serve a quem não tem WebGL. */}
+          {(globe === 'unsupported' || globe === 'unavailable') && (
+            <div className="about">
+              {(globe === 'unsupported' ? t.about : t.about.slice(0, -1)).map((text) => (
+                <p key={text}>{text}</p>
+              ))}
+            </div>
+          )}
+        </div>
         {selected && <DetectionDetail spot={selected} onClose={closeDetail} onBack={backToDefaultView} />}
       </main>
       {motionNotice && <MotionNotice onClose={closeMotionNotice} />}
