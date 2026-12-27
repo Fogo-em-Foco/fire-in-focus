@@ -87,6 +87,7 @@ const en = {
   // Previsão experimental de detecções: nunca de incêndio nem de risco.
   forecastTitle: 'Forecast (experimental)',
   forecastDays: 'Forecast day',
+  forecastPage: (day: string) => `You are viewing the page for ${day}.`,
   forecastTomorrow: (day: string) => `Tomorrow, ${day}`,
   forecastChanceTomorrow: (day: string) => `Chance of the satellites detecting heat tomorrow, ${day} (UTC).`,
   forecastChance: (day: string) => `Chance of the satellites detecting heat on ${day} (UTC).`,
@@ -319,6 +320,7 @@ const pt: Strings = {
 
   forecastTitle: 'Previsão (experimental)',
   forecastDays: 'Dia da previsão',
+  forecastPage: (day) => `Você está vendo a página de ${day}.`,
   forecastTomorrow: (day) => `Amanhã, ${day}`,
   forecastChanceTomorrow: (day) => `Chance de os satélites detectarem calor amanhã, ${day} (UTC).`,
   forecastChance: (day) => `Chance de os satélites detectarem calor em ${day} (UTC).`,

@@ -1321,6 +1321,17 @@ test('a day without a forecast, late or past, says so, and a failure says someth
   expect(forecastText()).toBe('No forecast for this day.')
 })
 
+test('on a past day the forecast says which page is open and leads back to today', async () => {
+  vi.setSystemTime(new Date('2026-12-26T09:00:00Z'))
+  await openWithGlobe('/pt/25122026')
+  await show('forecast')
+  expect(text('.forecast-page')).toBe('Você está vendo a página de 25/12. Ver hoje')
+  await click('.forecast-page a')
+  expect(window.location.pathname).toBe('/pt/')
+  expect(document.querySelector('.forecast-page')).toBeNull()
+  expect(dayButtons()[0].textContent).toBe('Amanhã, 27/12')
+})
+
 test('at midnight the page moves on to the next day', async () => {
   vi.setSystemTime(new Date('2026-12-26T23:59:30Z'))
   forecastRuns = ['2026-12-25']

@@ -1,30 +1,16 @@
-import { useEffect, useState, type MouseEvent, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { DAYS_SHOWN, pathForDay, shiftDay, type Selection } from '../data/day'
 import { isStale, STALE_AFTER_HOURS } from '../data/freshness'
 import type { DataState } from '../data/useHotspots'
 import { formatAge } from '../i18n/format'
 import { useLanguage } from '../i18n/language'
-import { navigate } from '../navigation'
 import { CLOCKS } from './clock'
+import { DayLink } from './DayLink'
 
 // Relógio de um minuto: o aviso de atraso aparece mesmo sem nova resposta da API.
 const NOW_TICK_MS = 60_000
 
 type DataStatusProps = { selection: Selection; today: string; data: DataState; onRetry: () => void }
-
-/** Troca de dia sem recarregar a página; com Ctrl, Cmd, Shift ou Alt, o navegador decide. */
-function DayLink({ path, children }: { path: string; children: ReactNode }) {
-  const go = (event: MouseEvent) => {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    event.preventDefault()
-    navigate(path)
-  }
-  return (
-    <a href={path} onClick={go}>
-      {children}
-    </a>
-  )
-}
 
 /** O minuto atual. */
 function useNow() {
