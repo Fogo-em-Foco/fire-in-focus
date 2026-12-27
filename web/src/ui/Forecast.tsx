@@ -57,6 +57,7 @@ export function Forecast({ day, isToday, on, onToggle, ahead, onAhead, state, on
         <p className="small">
           {t.forecastBasis[0]} <strong>{t.forecastBasis[1]}</strong> {t.forecastBasis[2]}
         </p>
+        <p className="small">{t.forecastResult}</p>
         <p className="small" role="status">
           {state.status === 'loading' && t.forecastLoading}
           {state.status === 'error' && (

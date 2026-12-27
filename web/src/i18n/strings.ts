@@ -96,6 +96,8 @@ const en = {
     'more than 74 million',
     'satellite and weather data points: heat, temperature, humidity, wind, rain and clouds, over a 2-year period.',
   ],
+  forecastResult:
+    'On 4 past months, the model scored on average about 14% higher than the best simple rule. The final test comes after 14 Feb 2027.',
   forecastWeather: (when: string) => `Weather: NOAA, forecast from ${when}.`,
   forecastSpots: 'With the forecast on, the detection dots hide from afar and come back when you zoom in.',
   forecastNotFire: 'It does not indicate a fire or fire risk. Areas without color: less than 10%.',
@@ -325,6 +327,8 @@ const pt: Strings = {
     'mais de 74 milhões',
     'de dados de satélites e de clima: calor, temperatura, umidade, vento, chuva e nuvens, em um intervalo de 2 anos.',
   ],
+  forecastResult:
+    'Em 4 meses do passado, a nota do modelo ficou em média cerca de 14% acima da melhor regra simples. O teste final será depois de 14/02/2027.',
   forecastWeather: (when) => `Clima: NOAA, previsão de ${when}.`,
   forecastSpots:
     'Com a previsão ligada, os pontos das detecções somem de longe e voltam quando você aproxima o globo.',

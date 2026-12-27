@@ -1205,6 +1205,7 @@ test('the dots can be turned off, alone: the total stays, the open details close
   const note = 'Com a previsão ligada, os pontos das detecções somem de longe'
   expect(text('.panel')).toContain(note)
   expect(text('.forecast-basis')).toContain('Estimativa realizada por um modelo treinado com mais de 74 milhões de dados de satélites e de clima: calor, temperatura, umidade, vento, chuva e nuvens, em um intervalo de 2 anos.')
+  expect(text('.forecast-basis')).toContain('em média cerca de 14% acima da melhor regra simples. O teste final será depois de 14/02/2027.')
 
   await show('day')
   await click('.panel .switch')

@@ -23,9 +23,6 @@ export const FORECAST_BANDS = [
   { label: '> 75%', color: '#f3eaff' },
 ]
 
-/** Até o teste final (DEC-041), só no endereço de teste e no computador de quem desenvolve. */
-export const FORECAST_ON_SITE: boolean = import.meta.env.VITE_FORECAST_LAYER === 'on'
-
 const CORNERS = 6
 
 function rings(numbers: number[]): Ring[] {

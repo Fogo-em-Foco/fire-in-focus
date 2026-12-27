@@ -241,17 +241,9 @@ async def vento(time_param: str = Query(alias="time")) -> Response:
     return Response(body, media_type="application/json", headers=headers)
 
 
-def _forecast_visible() -> bool:
-    """Até o teste final (DEC-041, DEC-044), só no endereço de teste da Vercel. ``FORECAST_LAYER=on`` é para
-    rodar no computador. Sem saber onde está, a resposta é não."""
-    return os.environ.get("VERCEL_ENV") == "preview" or os.environ.get("FORECAST_LAYER") == "on"
-
-
 @app.get("/api/previsao")
 async def previsao(date_param: str = Query(alias="date"), ahead: int = Query(ge=1, le=3)) -> Response:
     """A previsão experimental de um dia UTC, já guardada. ``bands`` nulo: não há previsão desse dia."""
-    if not _forecast_visible():
-        raise HTTPException(status_code=404, detail="Not Found")
     target = _parse_day(date_param) + timedelta(days=ahead)
     from .forecast_layer import encode_forecast
 

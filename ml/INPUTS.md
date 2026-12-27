@@ -10,6 +10,8 @@ It is chosen, not approved. Only the final test decides, on days nobody has anal
 
 **Rule for the final test, written on 2026-12-24, before any of those days was downloaded:** the forecast may go on the site, marked as experimental and with its real gain on the screen, if PR-AUC is at least 5% above the best simple rule, it wins in more than half of the weeks, and calibration is good (average error up to 0.02, predicted hexagons between 90% and 110% of the observed ones). Otherwise it stays a study. The minimum used to be 10%. It was lowered after seeing the four months below, because a smaller gain is still useful if the screen says how much it is.
 
+**Changed on 2026-12-27:** the author decided to publish the forecast before the test, marked as experimental, with the gain of the four study months and the test date on the panel. The test itself did not change. A forecast that fails it leaves the site.
+
 ## The chosen model: 38 inputs for each hexagon
 
 | Group | Inputs | What they are |
